@@ -1,0 +1,87 @@
+# @package _global_
+#
+# RDGSplat on top of a trained NAS3R checkpoint. Load the checkpoint with
+# checkpointing.load=... ; the aggregator and camera head are frozen inside the
+# encoder's __init__, so what trains is depth_head, gaussian_param_head, the
+# adapter and the residual pose head.
+#
+# Works with either released checkpoint:
+#   re10k_nas3r.ckpt             (random init)
+#   re10k_nas3r_pretrained.ckpt  (VGGT-1B init)
+
+defaults:
+  - /dataset@_group_.re10k: re10k
+  - override /model/encoder: nas3r_rdgsplat
+  - override /model/encoder/backbone: masked_vggt
+  - override /model/decoder: splatting_cuda
+  - override /loss: [mse, lpips]
+
+wandb:
+  name: rdgsplat_nas3r_re10k
+  tags: [re10k, 224x224, rdgsplat]
+  project: rdgsplat_nas3r
+
+model:
+  encoder:
+    backbone:
+      intrinsics_embed_loc: 'none'
+      pretrained: false
+      depth_activation: 'sigmoid'
+      num_iterations: 1
+      init_intrinsics: true
+      init_poses: true
+
+    estimating_focal: true
+
+dataset:
+  re10k:
+    input_image_shape: [224, 224]
+    make_baseline_1: true
+    view_sampler:
+      # NAS3R's own curriculum, with warm_up_steps at half the run length,
+      # as NAS3R itself uses 200k of 400k.
+      warm_up_steps: 25_000
+      num_target_views: 1
+      num_context_views: 2
+      initial_min_distance_between_context_views: 10
+      min_distance_between_context_views: 25
+      initial_max_distance_between_context_views: 10
+      max_distance_between_context_views: 90
+
+optimizer:
+  lr: 1.0e-4
+  warm_up_steps: 2000
+  backbone_lr_multiplier: 0.1
+  min_lr_multiplier: 0.01
+
+data_loader:
+  train:
+    batch_size: 4
+
+trainer:
+  max_steps: 50_001
+  # Effectively off. NAS3R's validation renders an interpolated-trajectory
+  # video and logs it to wandb; under wandb.mode=disabled that path raises
+  # (wandb.log before init, then Video._fps in the except branch). Evaluation
+  # is a separate mode=test run anyway.
+  val_check_interval: 1000000
+
+checkpointing:
+  every_n_train_steps: 5000
+  save_weights_only: false
+  save_top_k: 1
+  # The checkpoint named by checkpointing.load is the frozen NAS3R backbone,
+  # not a run to continue. resume=true would restore its optimizer state and
+  # step counter, leaving nothing of this schedule to train.
+  resume: false
+
+train:
+  training_context: false
+
+test:
+  output_path: outputs/test/nas3r/rdgsplat
+  align_pose: false
+  compute_scores: true
+  save_image: true
+  save_video: false
+  save_compare: false

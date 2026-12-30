@@ -1,0 +1,28 @@
+# What this repository needs beyond the backbone's own environment.
+# Install the backbone first: torch, torchvision, gsplat and FlashAttention
+# come with it. See docs/setup.md.
+
+huggingface-hub==0.36.2
+safetensors==0.8.0
+einops==0.8.1
+omegaconf==2.3.1
+
+# Metrics
+lpips==0.1.4
+scipy==1.14.1
+
+# Data and I/O
+numpy==1.26.4
+opencv-python==4.10.0.84
+pillow==10.4.0
+pyyaml==6.0.3
+
+# Reporting
+tqdm==4.68.3
+
+# Imported by the backbone's own utility modules, which every entry point
+# loads through hyworld2.worldrecon.pipeline
+matplotlib==3.10.3
+requests==2.34.2
+trimesh==4.12.2
+plyfile==1.1.3

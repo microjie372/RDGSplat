@@ -1,0 +1,13 @@
+# RDGSplat: render-dedicated geometry decoding and the target-pose conditioned adapter, trained jointly.
+# Read on top of base_dataset.yaml:
+#   python train/train.py --config config/rdgsplat.yaml --chunks_dir ./datasets/re10k/train
+
+output_dir: "outputs/rdgsplat"
+
+condition_freq: 4             # Fourier frequencies of the target condition
+adapter_layers: null          # backbone global blocks to adapt; null = the blocks the dense heads read
+dinov2_adapter: true          # also adapt the DINOv2 patch encoder
+dinov2_layers: null           # its blocks; null = the indices of adapter_layers
+layerscale_init: 0.001
+residual_pose: true           # the residual pose head
+residual_pose_reg: 1.0

@@ -1,0 +1,20 @@
+__pycache__/
+*.egg-info/
+build/
+*.py[cod]
+*$py.class
+
+# Weights and data are downloaded, never committed
+checkpoints/
+datasets/
+data/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Local tooling
+.idea/
+.vscode/
+commands.sh

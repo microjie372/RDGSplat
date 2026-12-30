@@ -1,0 +1,84 @@
+Tencent HY-WORLD 2.0 is licensed under the Tencent HY-WORLD 2.0 Community
+License Agreement, Copyright © 2026 Tencent. All Rights Reserved. The
+trademark rights of "Tencent HY" are owned by Tencent or its affiliate.
+
+-------------------------------------------------------------------------------
+
+This repository contains RDGSplat, a Model Derivative of Tencent HY-World 2.0
+as that term is defined in Section 1(g) of the Agreement, together with a copy
+of the Tencent HY-World 2.0 source it builds on.
+
+RDGSplat's own contribution is Copyright © 2026 The RDGSplat Authors. The code
+under rdgsplat/ (except rdgsplat/nas3r/), train/ and eval/ (except the CUT3R
+files listed below), and the HY-World 2.0 checkpoints, are Model Derivatives
+and are distributed under the same Tencent HY-World 2.0 Community License
+Agreement, as required by Section 3 of that Agreement.
+
+rdgsplat/nas3r/ is not. It builds only on NAS3R, which is MIT licensed, and
+imports no HY-World 2.0 code. It and the NAS3R checkpoints carry neither the
+territory restriction nor the other terms set out below.
+rdgsplat_nas3r_vggt_re10k.ckpt is initialized from VGGT-1B
+(https://huggingface.co/facebook/VGGT-1B), whose weights are licensed under
+CC BY-NC 4.0, and is subject to that license.
+
+The following files under eval/ are adapted from CUT3R
+(https://github.com/CUT3R/CUT3R) and remain under its license, the Creative
+Commons Attribution-NonCommercial-ShareAlike 4.0 License
+(https://creativecommons.org/licenses/by-nc-sa/4.0/). They were changed to
+import their neighbouring files directly, to read dataset roots from
+environment variables, to add long-sequence Bonn and KITTI configurations, to
+offer further depth alignment options, to fall back to the CPU without a GPU,
+and to check that the numbers of predictions and ground-truth depths match:
+
+  eval/depth/eval_depth.py
+  eval/depth/metadata.py
+  eval/depth/tools.py
+  eval/monodepth/eval_metrics.py
+  eval/monodepth/metadata.py
+  eval/monodepth/tools.py
+
+The long-sequence Bonn configuration follows TTT3R
+(https://github.com/Inception3D/TTT3R), Copyright (c) 2025 Inception3D, which
+is MIT licensed.
+
+The following files under hyworld2/ have been modified from the original
+Tencent source. Each carries a notice of modification in its own header:
+
+  hyworld2/worldrecon/hyworldmirror/models/models/worldmirror.py
+
+Powered by Tencent HY.
+
+-------------------------------------------------------------------------------
+
+TERRITORY RESTRICTION
+
+The Tencent HY-World 2.0 Community License Agreement does not apply in, and
+expressly excludes, the European Union, the United Kingdom and South Korea.
+Under Section 5(c) of that Agreement, use, reproduction, modification,
+distribution or display of this work, or of any output or result of it,
+outside the licensed Territory is unlicensed and unauthorized.
+
+USE RESTRICTIONS (Sections 5(a) and 5(b) of the Agreement)
+
+Your use of this work must comply with applicable laws and regulations,
+including trade compliance laws and regulations, and must adhere to the
+Acceptable Use Policy set out in Exhibit A of License.txt.
+
+You must not use this work, or any output or result of it, to improve any
+other AI model other than Tencent HY-World 2.0 or Model Derivatives thereof.
+
+You must pass these restrictions on as enforceable provisions in any agreement
+governing your own use or distribution of this work, and must notify
+subsequent recipients that the work is subject to them.
+
+ADDITIONAL COMMERCIAL TERMS (Section 4 of the Agreement)
+
+If, on the Tencent HY-World 2.0 version release date, the monthly active users
+of all products or services made available by or for you exceeded 1 million in
+the preceding calendar month, you must request a license from Tencent before
+exercising any rights under the Agreement.
+
+NO AFFILIATION
+
+Tencent is not affiliated with, associated with, sponsoring, or endorsing
+RDGSplat. RDGSplat is an independent academic project of its authors.

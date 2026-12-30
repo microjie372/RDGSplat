@@ -1,0 +1,101 @@
+# @package _global_
+#
+# RDGSplat on top of NAS3R's VGGT-1B-INITIALISED checkpoint, as opposed to
+# re10k.yaml's random-init line. Load with
+#   checkpointing.load=./checkpoints/re10k_nas3r_pretrained.ckpt
+#
+# Three things differ from re10k.yaml, and they go together:
+#
+#   backbone.pretrained: true   -- the VGGT-1B weights themselves. With false
+#       the backbone is randomly initialised and only whatever the loaded
+#       checkpoint happens to contain gets restored on top.
+#
+#   init_poses / pretrain_camera_head -- matched to NAS3R's own
+#       nas3r/pretrained/re10k.yaml, which is the recipe this checkpoint was
+#       produced under.
+#
+#   LR routing -- with pretrained=true NAS3R puts everything except
+#       gaussian_param_head/intrinsic_encoder into its 0.1x group. The adapter
+#       and the residual pose head are new, so the RDGSplat ModelWrapper moves
+#       them back to the full rate and prints how many parameters it moved.
+
+defaults:
+  - /dataset@_group_.re10k: re10k
+  - override /model/encoder: nas3r_rdgsplat
+  - override /model/encoder/backbone: masked_vggt
+  - override /model/decoder: splatting_cuda
+  - override /loss: [mse, lpips]
+
+wandb:
+  name: rdgsplat_nas3r_vggt_re10k
+  tags: [re10k, 224x224, rdgsplat, vggt_init]
+  project: rdgsplat_nas3r
+
+model:
+  encoder:
+    backbone:
+      intrinsics_embed_loc: 'none'
+      pretrained: true
+      depth_activation: 'sigmoid'
+      num_iterations: 1
+      init_intrinsics: true
+      # false here, true in re10k.yaml -- follows nas3r/pretrained/re10k.yaml,
+      # the config this checkpoint was trained under.
+      init_poses: false
+
+    estimating_focal: true
+
+dataset:
+  re10k:
+    input_image_shape: [224, 224]
+    make_baseline_1: true
+    view_sampler:
+      # Half the run, as in re10k.yaml. Override together with
+      # trainer.max_steps if the run length changes.
+      warm_up_steps: 25_000
+      num_target_views: 1
+      num_context_views: 2
+      initial_min_distance_between_context_views: 10
+      min_distance_between_context_views: 25
+      initial_max_distance_between_context_views: 10
+      max_distance_between_context_views: 90
+
+optimizer:
+  lr: 1.0e-4
+  warm_up_steps: 2000
+  backbone_lr_multiplier: 0.1
+  min_lr_multiplier: 0.01
+
+data_loader:
+  train:
+    batch_size: 4
+
+trainer:
+  max_steps: 50_001
+  # Effectively off, as in re10k.yaml: NAS3R's validation logs a wandb video
+  # and raises under wandb.mode=disabled. Evaluation is a separate mode=test
+  # run anyway.
+  val_check_interval: 1000000
+
+checkpointing:
+  every_n_train_steps: 5000
+  save_weights_only: false
+  save_top_k: 1
+  # checkpointing.load here is a STARTING POINT, not a run to continue:
+  # resume=true would also restore the optimizer state and step counter from
+  # a 400k-step NAS3R run, leaving nothing of this 50k schedule to train.
+  resume: false
+
+train:
+  training_context: false
+  # Present in nas3r/pretrained/re10k.yaml, absent from re10k.yaml. Routes
+  # camera_head to the 0.1x group rather than the full rate.
+  pretrain_camera_head: true
+
+test:
+  output_path: outputs/test/nas3r/rdgsplat_vggt
+  align_pose: false
+  compute_scores: true
+  save_image: true
+  save_video: false
+  save_compare: false
